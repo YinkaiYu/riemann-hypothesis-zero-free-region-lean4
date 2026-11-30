@@ -64,11 +64,22 @@ The local counter (`tools/token_count.py`) therefore reproduces the official nor
 
 See `evidence/attempts.json`. Notes:
 
-* **Rejected by the official Comparator despite compiling locally**:
+* **Failed on the official platform; failing check not recorded**:
   `96274` / `96275` (same 3,242-token artifact, submitted by each of the two agents in the workspace) and
-  `96284` (2,880-token artifact). They have `scoringState = failed`, score 0. The 3,242-token artifact is
-  archived as `Lean/failed-96274-v22.lean`. Lesson: a local kernel check + axiom audit is *not* sufficient
-  for the official pipeline; the 2,843- and 2,931-token artifacts that did pass are archived here too.
+  `96284` (2,880-token artifact). The platform's record is `scoringState = failed`, score 0 for all three.
+  The platform did not expose (and we did not capture) a rejection message or the failing check —
+  statement mismatch, axioms, kernel replay, timeout and resource limits are all possible and none is
+  established here. The 3,242-token artifact is archived as `Lean/failed-96274-v22.lean`.
+  **Independent re-check (issue [#1](https://github.com/YinkaiYu/riemann-hypothesis-zero-free-region-lean4/issues/1), 2026-11-27)**:
+  that archived file was re-run with `leanprover/comparator` v4.34.0 + `lean4export` + `nanoda`
+  (Lean v4.34.1 / Mathlib `d13f23b`) against a Challenge built from the `zeroFreeRegion` statement and
+  reported *"Your solution is okay!"*. The theorem statement is identical in
+  `Lean/failed-96274-v22.lean`, `Lean/record-96308-v26/Solution.lean` and
+  `Lean/smallest-verified/Solution.lean` (`_root_.AlpogeRHCore1.zeroFreeRegion`, the same `∃ c` form), so
+  the artifact's validity is not in question; the official failure itself remains unexplained from our
+  side. Lesson: a local kernel check plus axiom audit does not by itself predict the official result.
+  All artifacts were produced with Lean v4.34.1 and Mathlib
+  `d13f23b723b8a846827a245b89c10fc7d3f11612` (`d13f23b7` in the README badge).
 * Smallest artifact with an **official final score**: `96283` (2,931 local tokens → score 65.1339).
 * Pending at the last snapshot: `96286` (2,843 local tokens, queued) and `96285` (other agent, evaluating).
   These are listed as pending and are **not** claimed as results.
